@@ -167,6 +167,26 @@ const getBucketStart = (date: Date, granularity: TrendGranularity) => {
   }
 };
 
+const advanceBucketStart = (date: Date, granularity: TrendGranularity) => {
+  switch (granularity) {
+    case "day":
+      date.setUTCDate(date.getUTCDate() + 1);
+      break;
+    case "week":
+      date.setUTCDate(date.getUTCDate() + 7);
+      break;
+    case "month":
+      date.setUTCMonth(date.getUTCMonth() + 1);
+      break;
+    case "quarter":
+      date.setUTCMonth(date.getUTCMonth() + 3);
+      break;
+    case "year":
+      date.setUTCFullYear(date.getUTCFullYear() + 1);
+      break;
+  }
+};
+
 export const resolveTrendGranularity = (
   from: Date,
   to: Date,
@@ -205,46 +225,12 @@ export const buildTrend = (
     if (!buckets.has(key)) buckets.set(key, { bucketStart: key, value: 0 });
   };
 
-  if (resolvedGranularity === "day") {
-    const cursor = startOfLocalDay(localFrom);
-    const end = startOfLocalDay(localTo);
+  const cursor = getBucketStart(localFrom, resolvedGranularity);
+  const end = getBucketStart(localTo, resolvedGranularity);
 
-    while (cursor.getTime() <= end.getTime()) {
-      addBucket(cursor);
-      cursor.setUTCDate(cursor.getUTCDate() + 1);
-    }
-  } else if (resolvedGranularity === "week") {
-    const cursor = startOfLocalWeek(localFrom);
-    const end = startOfLocalWeek(localTo);
-
-    while (cursor.getTime() <= end.getTime()) {
-      addBucket(cursor);
-      cursor.setUTCDate(cursor.getUTCDate() + 7);
-    }
-  } else if (resolvedGranularity === "month") {
-    const cursor = startOfLocalMonth(localFrom);
-    const end = startOfLocalMonth(localTo);
-
-    while (cursor.getTime() <= end.getTime()) {
-      addBucket(cursor);
-      cursor.setUTCMonth(cursor.getUTCMonth() + 1);
-    }
-  } else if (resolvedGranularity === "quarter") {
-    const cursor = startOfLocalQuarter(localFrom);
-    const end = startOfLocalQuarter(localTo);
-
-    while (cursor.getTime() <= end.getTime()) {
-      addBucket(cursor);
-      cursor.setUTCMonth(cursor.getUTCMonth() + 3);
-    }
-  } else {
-    const cursor = startOfLocalYear(localFrom);
-    const end = startOfLocalYear(localTo);
-
-    while (cursor.getTime() <= end.getTime()) {
-      addBucket(cursor);
-      cursor.setUTCFullYear(cursor.getUTCFullYear() + 1);
-    }
+  while (cursor.getTime() <= end.getTime()) {
+    addBucket(cursor);
+    advanceBucketStart(cursor, resolvedGranularity);
   }
 
   for (const date of dates) {

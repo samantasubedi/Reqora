@@ -59,7 +59,9 @@ const formatBucketLabel = (
   const bucketDate = parseBucketStart(bucketStart);
 
   if (granularity === "day" && preset === "week") {
-    return WEEKDAYS[new Date(bucketDate.year, bucketDate.month, bucketDate.day).getDay()];
+    return WEEKDAYS[
+      new Date(bucketDate.year, bucketDate.month, bucketDate.day).getDay()
+    ];
   }
 
   if (granularity === "month" && preset === "year") {

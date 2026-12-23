@@ -123,9 +123,7 @@ export const DashboardRangeFilter = ({
             <Calendar
               mode="range"
               selected={draftRange}
-              onSelect={(range) => {
-                setDraftRange(range);
-              }}
+              onSelect={setDraftRange}
               numberOfMonths={2}
               defaultMonth={
                 customRange?.from ??
