@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import Filter, { FilterConfig, FilterValues } from "@/components/global/Filter";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import {
   AlertDialog,
@@ -65,7 +66,9 @@ const EmptyState = ({
 const Page = () => {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [view, setView] = useState<ViewMode>("table");
+  const isMobile = useIsMobile();
+  const [chosenView, setView] = useState<ViewMode | null>(null);
+  const view = chosenView ?? (isMobile ? "grid" : "table");
   const [searchText, setSearchText] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filters, setFilters] = useState<FilterValues>({});
@@ -227,7 +230,7 @@ const Page = () => {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">My Resources</h1>
@@ -245,7 +248,7 @@ const Page = () => {
       </div>
 
       <Card className="border-border shadow-sm">
-        <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border p-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b sm:justify-end border-border p-3">
           <Input
             placeholder="Search my resources..."
             className="w-full bg-background sm:max-w-xs"

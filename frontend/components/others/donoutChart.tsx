@@ -48,7 +48,7 @@ export function ChartPieDonut({
   data: { label: string; value: number }[];
 }) {
   return (
-    <Card className="flex h-[420px] flex-col">
+    <Card className="flex flex-col sm:h-[420px]">
       <CardHeader className="items-center pb-0">
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>

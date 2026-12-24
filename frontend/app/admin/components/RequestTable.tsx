@@ -72,12 +72,12 @@ const RequestTable = ({
         <TableHeader>
           <TableRow>
             <TableHead>Requester</TableHead>
-            <TableHead>Department</TableHead>
-            <TableHead>Resource</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Quantity</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Requested On</TableHead>
+            <TableHead className="hidden lg:table-cell">Department</TableHead>
+            <TableHead className="hidden lg:table-cell">Resource</TableHead>
+            <TableHead className="hidden lg:table-cell">Type</TableHead>
+            <TableHead className="hidden lg:table-cell">Quantity</TableHead>
+            <TableHead className="hidden sm:table-cell">Status</TableHead>
+            <TableHead className="hidden lg:table-cell">Requested On</TableHead>
             <TableHead>Action</TableHead>
           </TableRow>
         </TableHeader>
@@ -90,19 +90,29 @@ const RequestTable = ({
                 <TableRow key={request.requestId}>
                   <TableCell className="font-medium">
                     {request.requestedBy}
+                    <span className="block text-xs font-normal text-foreground lg:hidden">
+                      {request.resourceName} × {request.requestedQuantity}
+                    </span>
+                    <span className="block text-xs font-normal text-muted-foreground lg:hidden">
+                      {request.requestedByDepartment ?? "N/A"} ·{" "}
+                      {new Date(request.createdAt).toLocaleDateString()}
+                    </span>
+                    <span className="mt-1 block sm:hidden">
+                      <StatusBadge status={request.status} />
+                    </span>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden lg:table-cell">
                     {request.requestedByDepartment ?? "N/A"}
                   </TableCell>
-                  <TableCell>{request.resourceName}</TableCell>
-                  <TableCell className="capitalize">
+                  <TableCell className="hidden lg:table-cell">{request.resourceName}</TableCell>
+                  <TableCell className="hidden capitalize lg:table-cell">
                     {request.resourceType}
                   </TableCell>
-                  <TableCell>{request.requestedQuantity}</TableCell>
-                  <TableCell>
+                  <TableCell className="hidden lg:table-cell">{request.requestedQuantity}</TableCell>
+                  <TableCell className="hidden sm:table-cell">
                     <StatusBadge status={request.status} />
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="hidden lg:table-cell">
                     {new Date(request.createdAt).toLocaleDateString()}
                   </TableCell>
                   <TableCell>
@@ -111,6 +121,7 @@ const RequestTable = ({
                       <div className="flex gap-2">
                         <Button
                           size="sm"
+                          aria-label="Approve"
                           disabled={actionLoading !== null}
                           onClick={() =>
                             handleReview(request.requestId, "approved")
@@ -122,16 +133,17 @@ const RequestTable = ({
                           ) : (
                             <Check className="h-4 w-4" />
                           )}
-                          Approve
+                          <span className="hidden sm:inline">Approve</span>
                         </Button>
                         <Button
                           size="sm"
                           variant="destructive"
+                          aria-label="Reject"
                           disabled={actionLoading !== null}
                           onClick={() => setRejecting(request)}
                         >
                           <X className="h-4 w-4" />
-                          Reject
+                          <span className="hidden sm:inline">Reject</span>
                         </Button>
                       </div>
                     ) : (

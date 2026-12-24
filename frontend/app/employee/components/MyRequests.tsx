@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 import { Button } from "@/components/ui/button";
@@ -237,7 +238,9 @@ const MyRequests = () => {
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [filters, setFilters] = useState<FilterValues>({});
-  const [view, setView] = useState<"table" | "grid">("table");
+  const isMobile = useIsMobile();
+  const [chosenView, setView] = useState<"table" | "grid" | null>(null);
+  const view = chosenView ?? (isMobile ? "grid" : "table");
   const [sort, setSort] = useState<SortState>({
     key: "date",
     direction: "desc",
@@ -630,7 +633,7 @@ const MyRequests = () => {
   const renderCardGrid = () => {
     if (isLoading) {
       return (
-        <CardContent className="p-5">
+        <CardContent className="p-3 sm:p-5">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <div
@@ -665,7 +668,7 @@ const MyRequests = () => {
     }
 
     return (
-      <CardContent className="p-5">
+      <CardContent className="p-3 sm:p-5">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {requests.map((req) => (
             <Card
@@ -701,7 +704,7 @@ const MyRequests = () => {
                     {req.reason}
                   </p>
                 )}
-                <div className="flex items-center justify-between gap-2 border-t pt-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
                   <div className="flex min-w-0 items-center gap-2">
                     <ReviewerCell reviewer={req.reviewedBy} size="h-6 w-6" />
                   </div>
@@ -721,7 +724,7 @@ const MyRequests = () => {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">My Requests</h1>
@@ -738,16 +741,16 @@ const MyRequests = () => {
         </Button>
       </div>
 
-      <section className="flex gap-4 overflow-x-auto pb-2">
+      <section className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] sm:gap-4 sm:[scrollbar-width:auto]">
         {isLoading
           ? Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[118px] min-w-[240px] flex-1 animate-pulse rounded-xl border bg-card"
+                className="h-[118px] min-w-40 flex-1 sm:min-w-[240px] animate-pulse rounded-xl border bg-card"
               />
             ))
           : statCards.map((card) => (
-              <div key={card.title} className="min-w-[240px] flex-1 snap-start">
+              <div key={card.title} className="min-w-40 flex-1 sm:min-w-[240px] snap-start">
                 <StatCard
                   title={card.title!}
                   number={card.number!}
@@ -767,7 +770,7 @@ const MyRequests = () => {
       >
         {counts.pending > 0 && (
           <div
-            className="mb-3 flex w-full cursor-pointer items-center gap-4 overflow-hidden rounded-xl border border-status-pending-border bg-status-pending-bg p-4 transition-shadow hover:shadow-md sm:p-5"
+            className="mb-3 flex w-full cursor-pointer flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-4 overflow-hidden rounded-xl border border-status-pending-border bg-status-pending-bg p-4 transition-shadow hover:shadow-md sm:p-5"
             onClick={() => changeTab("pending")}
           >
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-background/80 text-status-pending-text">
@@ -786,7 +789,7 @@ const MyRequests = () => {
             </div>
             <Button
               size="sm"
-              className="shrink-0 cursor-pointer border border-status-pending-border bg-background text-status-pending-text hover:bg-status-pending-bg"
+              className="w-full shrink-0 cursor-pointer border sm:w-auto border-status-pending-border bg-background text-status-pending-text hover:bg-status-pending-bg"
               onClick={(e) => {
                 e.stopPropagation();
                 changeTab("pending");
@@ -797,7 +800,7 @@ const MyRequests = () => {
           </div>
         )}
         <div className="flex w-full justify-end">
-          <TabsList className="max-w-full flex-wrap">
+          <TabsList>
             {TAB_FILTERS.map((tab) => (
               <TabsTrigger
                 key={tab}
@@ -820,7 +823,7 @@ const MyRequests = () => {
 
         <TabsContent value={activeTab} className="mt-1">
           <Card className="border-border shadow-sm">
-            <div className="flex flex-wrap items-center justify-end gap-3 border-b border-border p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b sm:justify-end border-border p-3">
               <Input
                 placeholder="Search requests..."
                 className="w-full bg-background sm:max-w-xs"

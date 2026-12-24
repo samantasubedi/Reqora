@@ -1,3 +1,4 @@
+"use client";
 import React, { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
 import { Icon } from "@iconify/react";
@@ -51,7 +52,7 @@ const ThemeToggler = () => {
       <span
         className={cn(
           "inline-flex size-6 transform items-center justify-center rounded-full bg-background shadow-md transition-transform duration-300",
-          isDark ? "translate-x-9" : "translate-x-1",
+          isDark ? "translate-x-7" : "translate-x-1",
         )}
       >
         {isDark ? (

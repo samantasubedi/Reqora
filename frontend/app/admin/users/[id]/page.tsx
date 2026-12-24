@@ -17,7 +17,7 @@ const Page = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6 p-4 sm:p-6">
         <div className="flex items-center gap-4">
           <Skeleton className="size-16 rounded-full" />
           <div className="space-y-2">
@@ -114,7 +114,7 @@ const Page = () => {
         ];
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <Button
         variant="ghost"
         size="sm"
@@ -128,7 +128,7 @@ const Page = () => {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[7fr_3fr]">
         <UserDetailsCard user={user} />
 
-        <div className="flex flex-col gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:flex lg:flex-col">
           {statConfig.map((stat) => (
             <StatCard
               key={stat.title}

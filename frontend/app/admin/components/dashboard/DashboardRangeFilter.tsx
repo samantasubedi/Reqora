@@ -11,6 +11,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 import {
@@ -19,16 +20,20 @@ import {
   type DashboardRangePreset,
 } from "./dateRange";
 
-const presets: Array<{ value: DashboardRangePreset; label: string }> = [
-  { value: "week", label: "This week" },
-  { value: "month", label: "This month" },
-  { value: "year", label: "This year" },
-  { value: "all", label: "All time" },
+const presets: Array<{
+  value: DashboardRangePreset;
+  label: string;
+  shortLabel: string;
+}> = [
+  { value: "week", label: "This week", shortLabel: "Week" },
+  { value: "month", label: "This month", shortLabel: "Month" },
+  { value: "year", label: "This year", shortLabel: "Year" },
+  { value: "all", label: "All time", shortLabel: "All" },
 ];
 
 const tabClassName = (active: boolean) =>
   cn(
-    "cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+    "cursor-pointer flex-1 rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap sm:flex-none sm:px-3 sm:py-1.5 sm:text-sm transition-colors",
     active
       ? "bg-background text-foreground shadow-sm"
       : "text-muted-foreground hover:text-foreground",
@@ -54,6 +59,8 @@ export const DashboardRangeFilter = ({
   onClearCustomRange,
 }: DashboardRangeFilterProps) => {
   const today = new Date();
+  const isMobile = useIsMobile();
+  const monthsShown = isMobile ? 1 : 2;
   const [draftRange, setDraftRange] = useState<DateRange | undefined>(
     customRange,
   );
@@ -76,17 +83,19 @@ export const DashboardRangeFilter = ({
     <div
       role="group"
       aria-label="Date range"
-      className="inline-flex flex-wrap items-center gap-1 rounded-lg border bg-muted p-1"
+      className="flex w-full items-center gap-0.5 rounded-lg border bg-muted p-0.5 sm:inline-flex sm:w-auto sm:flex-wrap sm:gap-1 sm:p-1"
     >
       {presets.map((option) => (
         <button
           key={option.value}
           type="button"
           aria-pressed={preset === option.value}
+          aria-label={option.label}
           onClick={() => onSelectPreset(option.value)}
           className={tabClassName(preset === option.value)}
         >
-          {option.label}
+          <span className="sm:hidden">{option.shortLabel}</span>
+          <span className="hidden sm:inline">{option.label}</span>
         </button>
       ))}
 
@@ -97,14 +106,14 @@ export const DashboardRangeFilter = ({
             aria-pressed={preset === "custom"}
             className={cn(
               tabClassName(preset === "custom"),
-              "inline-flex items-center gap-1",
+              "inline-flex items-center justify-center gap-1",
             )}
           >
             Custom
             <ChevronDown className="size-3.5" />
           </button>
         </PopoverTrigger>
-        <PopoverContent align="end" className="w-auto p-0">
+        <PopoverContent align="end" className="w-auto max-w-[calc(100vw-2rem)] p-0">
           <div className="flex items-center justify-between gap-4 border-b px-3 py-2">
             <span className="text-sm font-medium">Custom range</span>
             <Button
@@ -124,10 +133,10 @@ export const DashboardRangeFilter = ({
               mode="range"
               selected={draftRange}
               onSelect={setDraftRange}
-              numberOfMonths={2}
+              numberOfMonths={monthsShown}
               defaultMonth={
                 customRange?.from ??
-                new Date(today.getFullYear(), today.getMonth() - 1, 1)
+                new Date(today.getFullYear(), today.getMonth() - (monthsShown - 1), 1)
               }
               disabled={{ after: today }}
             />

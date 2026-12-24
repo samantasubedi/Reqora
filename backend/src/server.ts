@@ -6,7 +6,7 @@ import cors from "cors";
 import { errorMiddleware } from "./middleware/errorMiddleware";
 server.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: "https://reqora-virid.vercel.app/",
     credentials: true,
   }),
 );

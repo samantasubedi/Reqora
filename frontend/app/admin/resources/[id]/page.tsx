@@ -90,7 +90,7 @@ const ResourceDetails = () => {
   ];
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <div className="flex items-center justify-between sticky top-3 ">
         <Button
           variant="ghost"

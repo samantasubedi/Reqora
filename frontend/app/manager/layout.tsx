@@ -5,7 +5,7 @@ const ManagerLayout = ({ children }: { children: ReactNode }) => {
   return (
     <div className="flex min-h-svh flex-col bg-background">
       <Navbar />
-      <main className=" w-full  flex justify-center  px-2 py-6 ">
+      <main className="flex w-full justify-center px-4 py-6">
         {children}
       </main>
     </div>

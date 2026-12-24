@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import TableEmpty, { tableEmptyType } from "./emptyStates/TableEmpty";
@@ -39,6 +40,8 @@ import { resourceType } from "../resources/(with-sidebar)/page";
 import { Progress } from "@/components/ui/progress";
 import TablePaginationFooter from "./TablePaginationFooter";
 import TableToolbar from "./ui/TableToolbar";
+
+const MOBILE_FIELDS: (keyof resourceType)[] = ["name", "availability"];
 
 export const ResourceTable = () => {
   const router = useRouter();
@@ -91,7 +94,7 @@ export const ResourceTable = () => {
             ? (resource.availableQuantity / resource.totalQuantity) * 100
             : 0;
         return (
-          <div className="flex items-center gap-2 min-w-32">
+          <div className="flex items-center gap-2 min-w-20 sm:min-w-32">
             <Progress value={percentage} className="flex-1" />
             <span className="w-10 text-right text-xs text-muted-foreground">
               {percentage.toFixed(0)}%
@@ -102,13 +105,16 @@ export const ResourceTable = () => {
     },
   ];
 
-  const [tableFields, setTableFields] = useState<
-    {
-      label: string;
-      key: keyof resourceType;
-      render: (resource: resourceType) => React.ReactNode;
-    }[]
-  >(defaultTableFields);
+  const isMobile = useIsMobile();
+  // Null until the user picks columns, so the defaults can follow the screen size.
+  const [chosenFields, setTableFields] = useState<
+    typeof defaultTableFields | null
+  >(null);
+  const tableFields =
+    chosenFields ??
+    (isMobile
+      ? defaultTableFields.filter((field) => MOBILE_FIELDS.includes(field.key))
+      : defaultTableFields);
   const tableEmptyProps: tableEmptyType = {
     colSpan: tableFields.length + 1,
     header: "No resources found !",
@@ -198,8 +204,8 @@ export const ResourceTable = () => {
 
           <button
             type="button"
-            disabled={tableFields.length === defaultTableFields.length}
-            onClick={() => setTableFields(defaultTableFields)}
+            disabled={chosenFields === null}
+            onClick={() => setTableFields(null)}
             className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
           >
             <Icon

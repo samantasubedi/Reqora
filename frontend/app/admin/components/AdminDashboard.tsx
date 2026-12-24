@@ -147,11 +147,16 @@ export const AdminDashboard = () => {
 
   return (
     <>
-      <div className="w-full space-y-6 p-6 pb-8">
+      <div className="w-full space-y-6 p-4 pb-8 sm:p-6 sm:pb-8">
         <PageHeader
           title="Admin Dashboard"
           subtitle="Track resources, users and requests at a glance."
-          actions={<ThemeToggler />}
+          actions={
+            // On phones the toggle sits in the top bar instead.
+            <div className="hidden md:block">
+              <ThemeToggler />
+            </div>
+          }
         />
 
         <section className="space-y-4">
@@ -177,16 +182,16 @@ export const AdminDashboard = () => {
           />
 
           {isResourceLoading ? (
-            <div className="grid gap-4">
-              <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <ChartSkeleton />
                 <ChartSkeleton />
               </div>
               <ChartSkeleton />
             </div>
           ) : isResourceSuccess ? (
-            <div className="grid gap-4">
-              <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <ChartPieLabel
                   data={pieChartData}
                   footer={`Resource items by status · ${resourceRangeSummary}`}
@@ -209,8 +214,8 @@ export const AdminDashboard = () => {
           ) : isResourceError ? (
             <TableError onRetry={() => refetchResourceAnalytics()} />
           ) : (
-            <div className="grid gap-4">
-              <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <EmptyChart />
                 <EmptyChart />
               </div>
@@ -242,16 +247,16 @@ export const AdminDashboard = () => {
           />
 
           {isUserLoading ? (
-            <div className="grid gap-4">
-              <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <ChartSkeleton />
                 <ChartSkeleton />
               </div>
               <ChartSkeleton />
             </div>
           ) : isUserSuccess ? (
-            <div className="grid gap-4">
-              <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <ChartPieDonut
                   data={donoutChartData}
                   title="User Distribution"

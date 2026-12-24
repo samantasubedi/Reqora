@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import {
   Boxes,
   Building2,
+  Network,
   Pencil,
   Plus,
   Trash2,
@@ -154,16 +155,23 @@ const DepartmentsSettings = () => {
   })();
 
   return (
-    <Card className="max-w-4xl shadow-sm">
+    <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>Departments</CardTitle>
-        <CardDescription>
-          Organize users and resources into teams.
-        </CardDescription>
+        <div className="flex items-center gap-3">
+          <div className="rounded-lg bg-primary/10 p-2 text-primary">
+            <Network className="size-5" />
+          </div>
+          <div>
+            <CardTitle>Departments</CardTitle>
+            <CardDescription>
+              Organize users and resources into teams.
+            </CardDescription>
+          </div>
+        </div>
         <CardAction>
           <Button type="button" onClick={openAdd} className="gap-2">
             <Plus className="size-4" />
-            Add department
+            <span className="sr-only sm:not-sr-only">Add department</span>
           </Button>
         </CardAction>
       </CardHeader>
@@ -185,11 +193,11 @@ const DepartmentsSettings = () => {
             </Button>
           </div>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {departments.map((department) => (
               <div
                 key={department.id}
-                className="rounded-xl border bg-card p-4 transition-colors hover:border-primary/30"
+                className="rounded-xl border bg-card p-4 transition-all hover:border-primary/40 hover:shadow-sm"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">

@@ -3,7 +3,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function ResourceDetailsSkeleton() {
   return (
-    <div className="mx-auto w-full max-w-7xl space-y-6 p-6">
+    <div className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6">
       <div className="flex items-center justify-between">
         <Skeleton className="h-10 w-24" />
         <div className="flex gap-2">

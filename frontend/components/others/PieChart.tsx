@@ -35,7 +35,7 @@ export function ChartPieLabel({
   footer = "Showing resource distribution by status",
 }: propType) {
   return (
-    <Card className="flex h-[420px] flex-col">
+    <Card className="flex flex-col sm:h-[420px]">
       <CardHeader className="items-center pb-0">
         <CardTitle>Resource distribution</CardTitle>
       </CardHeader>

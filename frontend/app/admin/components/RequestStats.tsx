@@ -77,7 +77,7 @@ const RequestStats = ({ requests = [], isLoading }: RequestStatsProps) => {
 
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
         {[...Array(6)].map((_, index) => (
           <div
             key={index}
@@ -89,7 +89,7 @@ const RequestStats = ({ requests = [], isLoading }: RequestStatsProps) => {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
       {statConfig.map((config) => (
         <StatCard
           key={config.title}

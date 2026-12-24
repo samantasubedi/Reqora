@@ -15,6 +15,7 @@ import {
   findUserPasswordById,
   findUserAccountById,
   updateUserPassword,
+  getUserStats,
 } from "./user.repository";
 import { T_QueryFilters } from "../../middleware/queryMiddleware";
 //Private routes, accessible by that specific user only
@@ -40,12 +41,17 @@ export const getProfileInfo = async (
       departmentId,
       department,
       joinedAt,
+      createdAt,
+      avatarUrl,
     } = userInfo;
     const {
       companyName,
       address,
       email: companyEmail,
     } = userInfo.company || {};
+    const stats = companyId
+      ? await getUserStats({ userId: id, companyId })
+      : null;
 
     return res.status(200).json({
       success: true,
@@ -63,6 +69,9 @@ export const getProfileInfo = async (
       departmentId,
       departmentName: department?.name ?? null,
       joinedAt,
+      createdAt,
+      avatarUrl,
+      stats,
     });
   } catch (err) {
     next(err);

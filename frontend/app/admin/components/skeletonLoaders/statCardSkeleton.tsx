@@ -6,8 +6,8 @@ export function StatCardSkeleton() {
     <Card className="relative h-[118px] w-full overflow-hidden">
       <CardHeader className="flex flex-row items-start justify-between space-y-0">
         <div className="space-y-2">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-4 w-24" />
+          <Skeleton className="h-5 w-20 sm:w-32" />
+          <Skeleton className="h-4 w-16 sm:w-24" />
         </div>
         <Skeleton className="h-10 w-10 rounded-lg" />
       </CardHeader>
@@ -20,7 +20,7 @@ export function StatCardSkeleton() {
 
 export function StatCardsSkeleton() {
   return (
-    <div className="col-span-full grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="col-span-full grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {Array.from({ length: 4 }, (_, index) => (
         <StatCardSkeleton key={index} />
       ))}

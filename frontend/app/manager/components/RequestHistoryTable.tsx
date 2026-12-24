@@ -126,35 +126,29 @@ const RequestHistoryTable = ({
         </span>
       </div>
 
+      <div className="flex items-center justify-end gap-3">
+        <Input
+          placeholder="Search by employee or resource"
+          className="min-w-0 flex-1 bg-secondary! sm:max-w-72"
+          value={searchText}
+          onChange={(e) => {
+            setSearchText(e.target.value);
+            setCurrentPage(1);
+          }}
+        />
+        <Filter filters={tableFilter} setFilters={handleFilterChange} />
+      </div>
+
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="p-2" colSpan={7}>
-              <div className="flex justify-end gap-3">
-                <Input
-                  placeholder="Search by employee or resource"
-                  className="w-full bg-secondary! sm:w-72"
-                  value={searchText}
-                  onChange={(e) => {
-                    setSearchText(e.target.value);
-                    setCurrentPage(1);
-                  }}
-                />
-                <Filter
-                  filters={tableFilter}
-                  setFilters={handleFilterChange}
-                />
-              </div>
-            </TableHead>
-          </TableRow>
-          <TableRow>
             <TableHead>Employee</TableHead>
             <TableHead>Resource</TableHead>
-            <TableHead>Quantity</TableHead>
-            <TableHead>Requested</TableHead>
-            <TableHead>Updated</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="w-12" />
+            <TableHead className="hidden lg:table-cell">Quantity</TableHead>
+            <TableHead className="hidden lg:table-cell">Requested</TableHead>
+            <TableHead className="hidden lg:table-cell">Updated</TableHead>
+            <TableHead className="hidden sm:table-cell">Status</TableHead>
+            <TableHead className="hidden w-12 sm:table-cell" />
           </TableRow>
         </TableHeader>
 
@@ -180,13 +174,13 @@ const RequestHistoryTable = ({
                   <div className="flex min-w-0 items-center gap-3">
                     <InitialsAvatar
                       name={request.requestedBy}
-                      className="size-9"
+                      className="hidden size-9 sm:inline-flex"
                     />
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-foreground">
+                      <p className="max-w-32 truncate font-medium text-foreground sm:max-w-none">
                         {request.requestedBy}
                       </p>
-                      <p className="truncate text-xs text-muted-foreground">
+                      <p className="max-w-32 truncate text-xs text-muted-foreground sm:max-w-none">
                         {request.requestedByEmail}
                       </p>
                     </div>
@@ -199,24 +193,39 @@ const RequestHistoryTable = ({
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {request.resourceType}
+                      <span className="lg:hidden">
+                        {" "}
+                        · x{request.requestedQuantity}
+                      </span>
                     </p>
+                    <p className="text-xs text-muted-foreground lg:hidden">
+                      Requested {formatDate(request.createdAt)}
+                    </p>
+                    <p className="text-xs text-muted-foreground lg:hidden">
+                      Updated {formatDate(request.updatedAt)}
+                    </p>
+                    <Badge
+                      className={`mt-1 capitalize sm:hidden ${statusBadgeClass[request.status] ?? ""}`}
+                    >
+                      {request.status}
+                    </Badge>
                   </div>
                 </TableCell>
-                <TableCell>x{request.requestedQuantity}</TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="hidden lg:table-cell">x{request.requestedQuantity}</TableCell>
+                <TableCell className="hidden lg:table-cell text-muted-foreground">
                   {formatDate(request.createdAt)}
                 </TableCell>
-                <TableCell className="text-muted-foreground">
+                <TableCell className="hidden lg:table-cell text-muted-foreground">
                   {formatDate(request.updatedAt)}
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <Badge
                     className={`capitalize ${statusBadgeClass[request.status] ?? ""}`}
                   >
                     {request.status}
                   </Badge>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden sm:table-cell">
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" size="icon" className="h-8 w-8">

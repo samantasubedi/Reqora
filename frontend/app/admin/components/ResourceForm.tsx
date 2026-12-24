@@ -100,7 +100,7 @@ const Section = ({
   title: string;
   children: ReactNode;
 }) => (
-  <section className="space-y-4 rounded-xl border bg-background p-4 sm:p-5">
+  <section className="space-y-4 rounded-xl border bg-background p-3 sm:p-5">
     <div className="flex items-center gap-2">
       <span className="h-5 w-1.5 rounded-full bg-primary" />
       <h3 className="text-sm font-medium text-foreground">
@@ -120,7 +120,7 @@ const SegmentedControl = ({
   value: string;
   onChange: (value: string) => void;
 }) => (
-  <div className="flex w-full rounded-lg border border-border bg-background p-1">
+  <div className="flex w-full flex-col rounded-lg border border-border bg-background p-1 sm:flex-row">
     {options.map((opt) => (
       <button
         key={opt.value}
@@ -478,7 +478,7 @@ export const ResourceForm = ({
   ];
 
   return (
-    <div className="mx-auto w-full max-w-3xl p-6">
+    <div className="mx-auto w-full max-w-3xl p-4 sm:p-6">
       <Card className="shadow-sm">
         <CardHeader className="border-b">
           <CardTitle className="text-2xl font-semibold tracking-tight">
@@ -513,7 +513,7 @@ export const ResourceForm = ({
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 <div className="space-y-1.5">
                   <label className="text-sm font-medium">
                     Quantity
@@ -628,7 +628,7 @@ export const ResourceForm = ({
                     {locationGroups.map((group, index) => (
                       <div
                         key={index}
-                        className="flex items-center gap-2 rounded-lg border border-border bg-card p-2"
+                        className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-2 sm:flex-nowrap"
                       >
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
                           {index + 1}
@@ -639,7 +639,7 @@ export const ResourceForm = ({
                           onChange={(e) =>
                             updateGroup(index, "location", e.target.value)
                           }
-                          className="flex-1 h-10"
+                          className="h-10 flex-1 basis-[calc(100%-2rem)] sm:basis-0"
                         />
                         <Input
                           placeholder="Qty"
@@ -649,7 +649,7 @@ export const ResourceForm = ({
                           onChange={(e) =>
                             updateGroup(index, "quantity", e.target.value)
                           }
-                          className="w-24 h-10"
+                          className="h-10 w-auto flex-1 sm:w-24 sm:flex-none"
                         />
                         {locationGroups.length > 1 && (
                           <Button
@@ -720,7 +720,7 @@ export const ResourceForm = ({
                     {statusGroups.map((group, index) => (
                       <div
                         key={index}
-                        className="flex items-center gap-2 rounded-lg border border-border bg-card p-2"
+                        className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-2 sm:flex-nowrap"
                       >
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-semibold text-muted-foreground">
                           {index + 1}
@@ -732,7 +732,7 @@ export const ResourceForm = ({
                           onChange={(v) =>
                             updateStatusGroup(index, "status", v)
                           }
-                          className="flex-1 h-10"
+                          className="h-10 flex-1 basis-[calc(100%-2rem)] sm:basis-0"
                         />
                         <Input
                           placeholder="Qty"
@@ -742,7 +742,7 @@ export const ResourceForm = ({
                           onChange={(e) =>
                             updateStatusGroup(index, "quantity", e.target.value)
                           }
-                          className="w-24 h-10"
+                          className="h-10 w-auto flex-1 sm:w-24 sm:flex-none"
                         />
                         {statusGroups.length > 1 && (
                           <Button

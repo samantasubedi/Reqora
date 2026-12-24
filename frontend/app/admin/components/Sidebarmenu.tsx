@@ -36,7 +36,7 @@ import {
 const Sidebarmenu = () => {
   const router = useRouter();
   const pathname = usePathname();
-  const { state, setOpen } = useSidebar();
+  const { state, setOpen, setOpenMobile } = useSidebar();
   const isActive = (path: string) => pathname === path;
   const isResourcesSection = pathname.startsWith("/admin/resources");
   const isUsersSection = pathname.startsWith("/admin/users");
@@ -52,6 +52,7 @@ const Sidebarmenu = () => {
     } else {
       router.push(pathName);
       setOpen(true);
+      setOpenMobile(false);
     }
   };
   return (
@@ -59,6 +60,7 @@ const Sidebarmenu = () => {
       <SidebarHeader className="border-b bg-card">
         <button
           onClick={() => {
+            setOpenMobile(false);
             router.push("/");
           }}
           className="cursor-pointer"
@@ -262,6 +264,7 @@ const Sidebarmenu = () => {
                 <LogoutDialog />
                 <Button
                   onClick={() => {
+                    setOpenMobile(false);
                     router.push("/profile");
                   }}
                   variant={"secondary"}

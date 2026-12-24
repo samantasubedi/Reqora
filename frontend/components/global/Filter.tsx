@@ -106,7 +106,7 @@ const Filter = ({ filters, setFilters }: FilterProps) => {
         </Button>
       </PopoverTrigger>
 
-      <PopoverContent className="w-100">
+      <PopoverContent className="w-[calc(100vw-2rem)] max-w-100">
         <div className="flex flex-col gap-4">
           {filters.map((filter) => (
             <div key={filter.key} className="flex flex-col gap-2">

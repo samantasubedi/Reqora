@@ -20,16 +20,16 @@ export default function UserDetailsCard({ user }: { user: userType }) {
   return (
     <Card className="h-full">
       <CardHeader>
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <div className="flex size-16 items-center justify-center rounded-full bg-muted text-xl font-bold">
+        <div className="flex min-w-0 flex-wrap items-start justify-between gap-4 sm:flex-nowrap">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+            <div className="flex size-14 shrink-0 sm:size-16 items-center justify-center rounded-full bg-muted text-xl font-bold">
               {initials || <UserIcon className="size-6 text-muted-foreground" />}
             </div>
-            <div className="space-y-1">
-              <CardTitle className="text-2xl">{user.username}</CardTitle>
+            <div className="min-w-0 space-y-1">
+              <CardTitle className="text-xl break-words sm:text-2xl">{user.username}</CardTitle>
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Mail className="size-4" />
-                {user.email}
+                <Mail className="size-4 shrink-0" />
+                <span className="min-w-0 break-all">{user.email}</span>
               </div>
             </div>
           </div>

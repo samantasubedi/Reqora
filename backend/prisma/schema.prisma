@@ -58,7 +58,8 @@ model User {
   id               String         @id @default(cuid())
   email            String         @unique
   passwordHash     String
-  description      String?
+  description      String?        @db.Text
+  avatarUrl        String?
   companyId        String?
   role             Role?
   departmentId     String?

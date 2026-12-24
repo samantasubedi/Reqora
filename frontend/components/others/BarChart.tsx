@@ -47,13 +47,13 @@ export function ChartBarLabel({
 }: chartPropsType) {
   console.log(chartData);
   return (
-    <Card className="h-[420px]">
+    <Card className="sm:h-[420px]">
       <CardHeader>
         <CardTitle>{chartTitle}</CardTitle>
         <CardDescription></CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="max-h-[250px]">
+        <ChartContainer config={chartConfig} className="aspect-[4/3] max-h-[250px] w-full sm:aspect-video">
           <BarChart
             accessibilityLayer
             data={chartData}
@@ -90,7 +90,7 @@ export function ChartBarLabel({
           </BarChart>
         </ChartContainer>
       </CardContent>
-    <CardFooter className="flex-col gap-2 text-sm mt-8">
+    <CardFooter className="flex-col gap-2 text-sm sm:mt-8">
         <div className="flex items-center gap-2 leading-none font-medium">
           {chartFooter}
         </div>

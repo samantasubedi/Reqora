@@ -324,7 +324,7 @@ const RequestDetails = () => {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 p-6">
+      <div className="space-y-6 p-4 sm:p-6">
         <Skeleton className="h-10 w-64" />
         <Skeleton className="h-32 w-full" />
         <div className="grid gap-6 lg:grid-cols-2">
@@ -338,7 +338,7 @@ const RequestDetails = () => {
 
   if (isError || !detail) {
     return (
-      <div className="p-6">
+      <div className="p-4 sm:p-6">
         <Card className="mx-auto max-w-lg">
           <CardContent className="flex flex-col items-center gap-3 px-6 py-12 text-center">
             <FileX className="size-12 text-muted-foreground" />
@@ -439,7 +439,7 @@ const RequestDetails = () => {
   };
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Button

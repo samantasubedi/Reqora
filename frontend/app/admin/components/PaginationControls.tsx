@@ -14,7 +14,7 @@ export const PaginationControls = ({
   const pageNumbers = calculatePages({ currentPage, totalPages });
 
   return (
-    <div className="flex w-full items-center justify-center gap-2">
+    <div className="flex w-full flex-wrap items-center justify-center gap-1 sm:gap-2">
       <Button
         variant="outline"
         size="sm"

@@ -60,7 +60,7 @@ const StatCard = ({
   return (
     <Card
       className={cn(
-        "relative overflow-hidden",
+        "relative h-full gap-3 overflow-hidden py-4 sm:gap-6 sm:py-6",
         highlighted && "border-primary/40"
       )}
     >
@@ -68,16 +68,16 @@ const StatCard = ({
         aria-hidden
         className={cn("absolute inset-y-0 left-0 w-1", toneBar[tone])}
       />
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 pl-5">
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-0 pl-5 sm:pb-2">
         <div className="space-y-1">
-          <CardTitle className="text-sm font-medium text-muted-foreground">
+          <CardTitle className="text-xs font-medium text-muted-foreground min-[360px]:text-sm">
             {title}
           </CardTitle>
         </div>
         {IconName && (
           <div
             className={cn(
-              "flex h-9 w-9 items-center justify-center rounded-lg",
+              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9",
               toneChip[tone]
             )}
           >
@@ -86,7 +86,7 @@ const StatCard = ({
         )}
       </CardHeader>
       <CardContent className="pl-5">
-        <div className="text-3xl font-bold tracking-tight text-foreground">
+        <div className="text-2xl font-bold sm:text-3xl tracking-tight text-foreground">
           {number}
         </div>
         {subtext && (

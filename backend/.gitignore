@@ -3,4 +3,5 @@ node_modules
 .env
 notes.md
 /dist
+/uploads
 /src/generated/prisma

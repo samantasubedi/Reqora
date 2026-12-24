@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/apiClient";
 import Image from "next/image";
 import ThemeToggler from "../global/ThemeToggler";
+import UserAvatar from "../global/UserAvatar";
+import { useProfile } from "@/app/profile/hooks/profileHooks";
 import { Button } from "../ui/button";
 
 import {
@@ -16,6 +18,7 @@ import {
   LogOut,
   Menu,
   PlusCircle,
+  UserRound,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -28,36 +31,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
-
-type ProfileAvatarProps = {
-  initials?: string;
-  className?: string;
-};
-
-const ProfileAvatar = ({ initials = "", className = "" }: ProfileAvatarProps) => {
-  // TODO: swap the initials placeholder for the user's profile image once
-  // a profile-picture field is available.
-  const profileImage = "";
-  return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-primary to-primary/70 text-primary-foreground ${className}`}
-    >
-      {profileImage ? (
-        <Image
-          src={profileImage}
-          alt="Profile avatar"
-          width={80}
-          height={80}
-          className="size-full object-cover"
-        />
-      ) : (
-        <span className="flex size-full items-center justify-center text-xs font-bold tracking-wide">
-          {initials || "U"}
-        </span>
-      )}
-    </span>
-  );
-};
 
 type NavLink = {
   label: string;
@@ -94,6 +67,7 @@ const Navbar = () => {
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const { data: profile } = useProfile({ enabled: isLoggedIn });
 
   const isLanding = pathname === "/";
 
@@ -114,12 +88,6 @@ const Navbar = () => {
     };
     checkLoginStatus();
   }, []);
-  const initials = username
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0]?.toUpperCase())
-    .join("")
-    .slice(0, 2);
 
   const roleLinks = getRoleLinks(role);
 
@@ -259,8 +227,12 @@ const Navbar = () => {
                     aria-label="Account menu"
                     className="flex cursor-pointer items-center gap-2 rounded-full py-1 pl-1 pr-2 transition-colors hover:bg-muted sm:pr-3"
                   >
-                    <ProfileAvatar initials={initials} className="size-9" />
-                    <span className="hidden max-w-28 truncate text-sm font-semibold text-foreground sm:inline">
+                    <UserAvatar
+                      name={username}
+                      avatarUrl={profile?.avatarUrl}
+                      className="size-9"
+                    />
+                    <span className="hidden max-w-28 truncate text-sm font-semibold text-foreground sm:inline md:hidden lg:inline">
                       {username || "Account"}
                     </span>
                     <ChevronDown className="hidden size-4 text-muted-foreground sm:inline" />
@@ -269,7 +241,11 @@ const Navbar = () => {
                 <DropdownMenuContent align="end" sideOffset={8} className="w-64 p-1.5">
                   <DropdownMenuLabel className="p-0 font-normal">
                     <div className="flex items-center gap-3 rounded-lg px-2 py-2.5">
-                      <ProfileAvatar initials={initials} className="size-11" />
+                      <UserAvatar
+                        name={username}
+                        avatarUrl={profile?.avatarUrl}
+                        className="size-11"
+                      />
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-foreground">
                           {username}
@@ -300,7 +276,15 @@ const Navbar = () => {
                     </DropdownMenuItem>
                   )}
 
-                  {role && <DropdownMenuSeparator />}
+                  <DropdownMenuItem
+                    onClick={() => router.push("/profile")}
+                    className="cursor-pointer"
+                  >
+                    <UserRound className="size-4" />
+                    My profile
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
 
                   <DropdownMenuItem
                     variant="destructive"
@@ -335,7 +319,7 @@ const Navbar = () => {
       </nav>
 
       {menuOpen && (
-        <div className="border-t md:hidden">
+        <div className="max-h-[calc(100dvh-5rem)] overflow-y-auto border-t md:hidden">
           {isLanding && (
             <div className="flex flex-col gap-1 p-4">
               <button
@@ -406,7 +390,11 @@ const Navbar = () => {
             {isLoggedIn ? (
               <>
                 <div className="flex items-center gap-3 px-1 pb-1">
-                  <ProfileAvatar initials={initials} className="size-10" />
+                  <UserAvatar
+                    name={username}
+                    avatarUrl={profile?.avatarUrl}
+                    className="size-10"
+                  />
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">
                       {username}
@@ -425,6 +413,17 @@ const Navbar = () => {
                     Go to Dashboard
                   </Button>
                 )}
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    router.push("/profile");
+                  }}
+                  className="cursor-pointer"
+                >
+                  <UserRound className="size-4" />
+                  My profile
+                </Button>
                 <Button
                   variant="outline"
                   onClick={handleLogout}

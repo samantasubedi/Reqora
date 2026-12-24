@@ -97,7 +97,7 @@ const Page = () => {
   return (
     <div className="w-full space-y-10 pb-8">
       <div>
-        <h1 className="text-4xl font-bold text-primary">Requests</h1>
+        <h1 className="text-2xl font-bold sm:text-4xl text-primary">Requests</h1>
         <p className="mt-1 text-muted-foreground">
           Review requests from your team and keep the queue moving.
         </p>

@@ -13,7 +13,7 @@ const Page = () => {
   const router=useRouter()
   const { data, isLoading, isSuccess } = useAnalytics();
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <PageHeader
         title="Users"
         subtitle="Manage company users and permissions."

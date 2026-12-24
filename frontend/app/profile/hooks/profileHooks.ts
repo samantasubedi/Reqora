@@ -1,32 +1,34 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   changePasswordApi,
-  fetchAdminProfileApi,
-  updateAdminProfileApi,
+  fetchProfileApi,
+  updateProfileApi,
 } from "../apis/profileApi";
 import type { UpdateProfileResponse } from "../apis/profileApi";
 import { T_MutationError } from "@/types/global";
 
-export const useAdminProfile = () => {
+const profileQueryKey = ["profile"];
+
+export const useProfile = ({ enabled = true }: { enabled?: boolean } = {}) => {
   return useQuery({
-    queryFn: fetchAdminProfileApi,
-    queryKey: ["adminProfile"],
+    queryFn: fetchProfileApi,
+    queryKey: profileQueryKey,
+    enabled,
   });
 };
 
-export const useUpdateAdminProfile = () => {
+export const useUpdateProfile = () => {
   const queryClient = useQueryClient();
   return useMutation<
     UpdateProfileResponse,
     T_MutationError,
     { username?: string; email?: string; description?: string }
   >({
-    mutationFn: updateAdminProfileApi,
+    mutationFn: updateProfileApi,
     onSuccess: (data) => {
+      // The session has just been cleared, so a refetch would only return 401.
       if (data.requiresRelogin) return;
-      queryClient.invalidateQueries({ queryKey: ["adminProfile"] });
-      queryClient.invalidateQueries({ queryKey: ["retrivedProfileInfo"] });
-      queryClient.invalidateQueries({ queryKey: ["profile detail"] });
+      return queryClient.invalidateQueries({ queryKey: profileQueryKey });
     },
   });
 };

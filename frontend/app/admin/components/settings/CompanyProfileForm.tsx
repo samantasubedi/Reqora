@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Building2 } from "lucide-react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -73,6 +73,24 @@ type FormValues = z.infer<typeof schema>;
 const labelClass = "text-sm font-medium";
 const errorClass = "text-xs font-medium text-destructive";
 const inputClass = "h-11";
+
+const FormSection = ({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: ReactNode;
+}) => (
+  <section className="grid gap-5 py-6 first:pt-0 last:pb-0 lg:grid-cols-3">
+    <div className="space-y-1">
+      <h3 className="text-sm font-semibold">{title}</h3>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </div>
+    <div className="grid gap-5 sm:grid-cols-2 lg:col-span-2">{children}</div>
+  </section>
+);
 
 const CompanyProfileForm = () => {
   const { data, isLoading, isError, refetch } = useCompany();
@@ -150,7 +168,7 @@ const CompanyProfileForm = () => {
   };
 
   return (
-    <Card className="max-w-4xl shadow-sm">
+    <Card className="shadow-sm">
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-primary/10 p-2 text-primary">
@@ -166,119 +184,128 @@ const CompanyProfileForm = () => {
       </CardHeader>
 
       <form onSubmit={handleSubmit(onSubmit)}>
-        <CardContent className="grid gap-5 sm:grid-cols-2">
-          <div className="flex flex-col gap-2">
-            <label className={labelClass} htmlFor="companyName">
-              Company name
-            </label>
-            <Input
-              id="companyName"
-              {...register("companyName")}
-              className={inputClass}
-              placeholder="Enter company name"
-            />
-            {errors.companyName?.message && (
-              <p className={errorClass}>{errors.companyName.message}</p>
-            )}
-          </div>
+        <CardContent className="divide-y">
+          <FormSection
+            title="General"
+            description="How your company appears across the workspace."
+          >
+            <div className="flex flex-col gap-2 sm:col-span-2">
+              <label className={labelClass} htmlFor="companyName">
+                Company name
+              </label>
+              <Input
+                id="companyName"
+                {...register("companyName")}
+                className={inputClass}
+                placeholder="Enter company name"
+              />
+              {errors.companyName?.message && (
+                <p className={errorClass}>{errors.companyName.message}</p>
+              )}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <label className={labelClass} htmlFor="companyEmail">
-              Company email
-            </label>
-            <Input
-              id="companyEmail"
-              type="email"
-              {...register("email")}
-              className={inputClass}
-              placeholder="company@example.com"
-            />
-            {errors.email?.message && (
-              <p className={errorClass}>{errors.email.message}</p>
-            )}
-          </div>
+            <div className="flex flex-col gap-2">
+              <label className={labelClass}>Industry</label>
+              <SelectBox
+                label="industry"
+                value={industry}
+                options={INDUSTRY_OPTIONS}
+                onChange={(value) =>
+                  setValue("industry", value, {
+                    shouldDirty: true,
+                    shouldValidate: true,
+                  })
+                }
+              />
+              {errors.industry?.message && (
+                <p className={errorClass}>{errors.industry.message}</p>
+              )}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <label className={labelClass} htmlFor="size">
-              Company size
-            </label>
-            <Input
-              id="size"
-              type="number"
-              min={1}
-              {...register("size", { valueAsNumber: true })}
-              className={inputClass}
-            />
-            {errors.size?.message && (
-              <p className={errorClass}>{errors.size.message}</p>
-            )}
-          </div>
+            <div className="flex flex-col gap-2">
+              <label className={labelClass} htmlFor="size">
+                Company size
+              </label>
+              <Input
+                id="size"
+                type="number"
+                min={1}
+                {...register("size", { valueAsNumber: true })}
+                className={inputClass}
+              />
+              {errors.size?.message && (
+                <p className={errorClass}>{errors.size.message}</p>
+              )}
+            </div>
+          </FormSection>
+          <FormSection
+            title="Contact"
+            description="How people can reach your company."
+          >
+            <div className="flex flex-col gap-2">
+              <label className={labelClass} htmlFor="companyEmail">
+                Company email
+              </label>
+              <Input
+                id="companyEmail"
+                type="email"
+                {...register("email")}
+                className={inputClass}
+                placeholder="company@example.com"
+              />
+              {errors.email?.message && (
+                <p className={errorClass}>{errors.email.message}</p>
+              )}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <label className={labelClass}>Industry</label>
-            <SelectBox
-              label="industry"
-              value={industry}
-              options={INDUSTRY_OPTIONS}
-              onChange={(value) =>
-                setValue("industry", value, {
-                  shouldDirty: true,
-                  shouldValidate: true,
-                })
-              }
-            />
-            {errors.industry?.message && (
-              <p className={errorClass}>{errors.industry.message}</p>
-            )}
-          </div>
+            <div className="flex flex-col gap-2">
+              <label className={labelClass} htmlFor="phoneNumber">
+                Phone number
+              </label>
+              <Input
+                id="phoneNumber"
+                {...register("phoneNumber")}
+                className={inputClass}
+                placeholder="+1 555 000 0000"
+              />
+              {errors.phoneNumber?.message && (
+                <p className={errorClass}>{errors.phoneNumber.message}</p>
+              )}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <label className={labelClass} htmlFor="phoneNumber">
-              Phone number
-            </label>
-            <Input
-              id="phoneNumber"
-              {...register("phoneNumber")}
-              className={inputClass}
-              placeholder="+1 555 000 0000"
-            />
-            {errors.phoneNumber?.message && (
-              <p className={errorClass}>{errors.phoneNumber.message}</p>
-            )}
-          </div>
+            <div className="flex flex-col gap-2 sm:col-span-2">
+              <label className={labelClass} htmlFor="website">
+                Website
+              </label>
+              <Input
+                id="website"
+                {...register("website")}
+                className={inputClass}
+                placeholder="https://example.com"
+              />
+              {errors.website?.message && (
+                <p className={errorClass}>{errors.website.message}</p>
+              )}
+            </div>
 
-          <div className="flex flex-col gap-2">
-            <label className={labelClass} htmlFor="website">
-              Website
-            </label>
-            <Input
-              id="website"
-              {...register("website")}
-              className={inputClass}
-              placeholder="https://example.com"
-            />
-            {errors.website?.message && (
-              <p className={errorClass}>{errors.website.message}</p>
-            )}
-          </div>
-
-          <div className="flex flex-col gap-2 sm:col-span-2">
-            <label className={labelClass} htmlFor="address">
-              Address
-            </label>
-            <Textarea
-              id="address"
-              {...register("address")}
-              rows={3}
-              placeholder="Enter company address"
-            />
-            {errors.address?.message && (
-              <p className={errorClass}>{errors.address.message}</p>
-            )}
-          </div>
+            <div className="flex flex-col gap-2 sm:col-span-2">
+              <label className={labelClass} htmlFor="address">
+                Address
+              </label>
+              <Textarea
+                id="address"
+                {...register("address")}
+                rows={3}
+                placeholder="Enter company address"
+              />
+              {errors.address?.message && (
+                <p className={errorClass}>{errors.address.message}</p>
+              )}
+            </div>
+          </FormSection>
         </CardContent>
 
-        <CardFooter className="flex flex-col gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
+        <CardFooter className="mt-6 flex flex-col items-stretch gap-3 border-t pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-muted-foreground">
             Last updated{" "}
             {new Date(company.updatedAt).toLocaleDateString(undefined, {
@@ -287,12 +314,24 @@ const CompanyProfileForm = () => {
               day: "numeric",
             })}
           </p>
-          <Button
-            type="submit"
-            disabled={updateCompany.isPending || !isDirty}
-          >
-            {updateCompany.isPending ? "Saving..." : "Save changes"}
-          </Button>
+          <div className="flex justify-end gap-2">
+            {isDirty && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={updateCompany.isPending}
+                onClick={() => reset()}
+              >
+                Discard
+              </Button>
+            )}
+            <Button
+              type="submit"
+              disabled={updateCompany.isPending || !isDirty}
+            >
+              {updateCompany.isPending ? "Saving..." : "Save changes"}
+            </Button>
+          </div>
         </CardFooter>
       </form>
     </Card>

@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@iconify/react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import TableEmpty, { tableEmptyType } from "./emptyStates/TableEmpty";
@@ -55,6 +56,8 @@ export type userType = {
   description: string | null;
   resourceItems?: { id: string }[];
 };
+
+const MOBILE_FIELDS: (keyof userType)[] = ["username", "role"];
 
 export const UserTable = () => {
   const defaultTableFields: {
@@ -106,13 +109,16 @@ export const UserTable = () => {
     },
   ];
   const router = useRouter();
-  const [tableFields, setTableFields] = useState<
-    {
-      label: string;
-      key: keyof userType;
-      render: (user: userType) => React.ReactNode;
-    }[]
-  >(defaultTableFields);
+  const isMobile = useIsMobile();
+  // Null until the user picks columns, so the defaults can follow the screen size.
+  const [chosenFields, setTableFields] = useState<
+    typeof defaultTableFields | null
+  >(null);
+  const tableFields =
+    chosenFields ??
+    (isMobile
+      ? defaultTableFields.filter((field) => MOBILE_FIELDS.includes(field.key))
+      : defaultTableFields);
   const tableEmptyProps: tableEmptyType = {
     colSpan: tableFields.length + 1,
     header: "No users found !",
@@ -213,8 +219,8 @@ export const UserTable = () => {
 
           <button
             type="button"
-            disabled={tableFields.length === defaultTableFields.length}
-            onClick={() => setTableFields(defaultTableFields)}
+            disabled={chosenFields === null}
+            onClick={() => setTableFields(null)}
             className="flex cursor-pointer items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40"
           >
             <Icon

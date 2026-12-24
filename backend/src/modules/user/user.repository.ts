@@ -1,4 +1,4 @@
-import { Role } from "../../generated/prisma/enums";
+import { RequestStatus, Role } from "../../generated/prisma/enums";
 import { prisma } from "../../lib/prisma";
 
 export const findUserDetailsByEmail = async ({ email }: { email: string }) => {
@@ -10,13 +10,56 @@ export const findUserDetailsByEmail = async ({ email }: { email: string }) => {
       email: true,
       role: true,
       description: true,
+      avatarUrl: true,
       companyId: true,
       departmentId: true,
       department: { select: { id: true, name: true } },
       joinedAt: true,
+      createdAt: true,
       company: { select: { companyName: true, email: true, address: true } },
     },
   });
+};
+// Scoped to one company so activity from a previous company is not counted.
+export const getUserStats = async ({
+  userId,
+  companyId,
+}: {
+  userId: string;
+  companyId: string;
+}) => {
+  const [
+    assignedItems,
+    requestCountsByStatus,
+    reviewedRequests,
+    addedResources,
+  ] = await Promise.all([
+    prisma.resourceItem.count({
+      where: { acquiredById: userId, resource: { companyId } },
+    }),
+    prisma.request.groupBy({
+      by: ["status"],
+      _count: true,
+      where: { requestedById: userId, companyId },
+    }),
+    prisma.request.count({ where: { reviewedById: userId, companyId } }),
+    prisma.resource.count({ where: { createdById: userId, companyId } }),
+  ]);
+
+  const countByStatus = (status: RequestStatus) =>
+    requestCountsByStatus.find((entry) => entry.status === status)?._count ?? 0;
+
+  return {
+    assignedItems,
+    totalRequests: requestCountsByStatus.reduce(
+      (total, entry) => total + entry._count,
+      0,
+    ),
+    pendingRequests: countByStatus(RequestStatus.pending),
+    approvedRequests: countByStatus(RequestStatus.approved),
+    reviewedRequests,
+    addedResources,
+  };
 };
 export const findUsersByCompanyId = async ({
   companyId,

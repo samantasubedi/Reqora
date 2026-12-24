@@ -75,8 +75,8 @@ const AcquiredTable = ({ items }: { items: ResourceItem[] }) => (
     <TableHeader>
       <TableRow>
         <TableHead>Resource</TableHead>
-        <TableHead>Type</TableHead>
-        <TableHead>Location</TableHead>
+        <TableHead className="hidden sm:table-cell">Type</TableHead>
+        <TableHead className="hidden sm:table-cell">Location</TableHead>
         <TableHead>Status</TableHead>
         <TableHead>Acquired On</TableHead>
       </TableRow>
@@ -84,9 +84,14 @@ const AcquiredTable = ({ items }: { items: ResourceItem[] }) => (
     <TableBody>
       {items.map((item) => (
         <TableRow key={item.id}>
-          <TableCell className="font-medium">{item.resource.name}</TableCell>
-          <TableCell className="capitalize">{item.resource.type}</TableCell>
-          <TableCell>{item.location}</TableCell>
+          <TableCell className="font-medium">
+            {item.resource.name}
+            <span className="block text-xs font-normal text-muted-foreground capitalize sm:hidden">
+              {item.resource.type} · {item.location}
+            </span>
+          </TableCell>
+          <TableCell className="hidden capitalize sm:table-cell">{item.resource.type}</TableCell>
+          <TableCell className="hidden sm:table-cell">{item.location}</TableCell>
           <TableCell>
             <StatusBadge status={item.status} />
           </TableCell>
@@ -102,23 +107,29 @@ const RequestedTable = ({ requests }: { requests: UserRequest[] }) => (
     <TableHeader>
       <TableRow>
         <TableHead>Resource</TableHead>
-        <TableHead>Type</TableHead>
-        <TableHead>Quantity</TableHead>
+        <TableHead className="hidden sm:table-cell">Type</TableHead>
+        <TableHead className="hidden sm:table-cell">Quantity</TableHead>
         <TableHead>Status</TableHead>
-        <TableHead>Reviewed By</TableHead>
+        <TableHead className="hidden sm:table-cell">Reviewed By</TableHead>
         <TableHead>Requested On</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
       {requests.map((req) => (
         <TableRow key={req.id}>
-          <TableCell className="font-medium">{req.resource?.name}</TableCell>
-          <TableCell className="capitalize">{req.resource?.type}</TableCell>
-          <TableCell>{req.requestedQuantity}</TableCell>
+          <TableCell className="font-medium">
+            {req.resource?.name}
+            <span className="block text-xs font-normal text-muted-foreground capitalize sm:hidden">
+              {req.resource?.type} · x{req.requestedQuantity}
+              {req.reviewedBy && ` · by ${req.reviewedBy.username}`}
+            </span>
+          </TableCell>
+          <TableCell className="hidden capitalize sm:table-cell">{req.resource?.type}</TableCell>
+          <TableCell className="hidden sm:table-cell">{req.requestedQuantity}</TableCell>
           <TableCell>
             <StatusBadge status={req.status} />
           </TableCell>
-          <TableCell>{req.reviewedBy?.username ?? "—"}</TableCell>
+          <TableCell className="hidden sm:table-cell">{req.reviewedBy?.username ?? "—"}</TableCell>
           <TableCell>{formatDate(req.createdAt)}</TableCell>
         </TableRow>
       ))}
@@ -132,8 +143,8 @@ const ReviewedTable = ({ requests }: { requests: ReviewedRequest[] }) => (
       <TableRow>
         <TableHead>Requester</TableHead>
         <TableHead>Resource</TableHead>
-        <TableHead>Type</TableHead>
-        <TableHead>Quantity</TableHead>
+        <TableHead className="hidden sm:table-cell">Type</TableHead>
+        <TableHead className="hidden sm:table-cell">Quantity</TableHead>
         <TableHead>Decision</TableHead>
         <TableHead>Reviewed On</TableHead>
       </TableRow>
@@ -144,9 +155,14 @@ const ReviewedTable = ({ requests }: { requests: ReviewedRequest[] }) => (
           <TableCell className="font-medium">
             {req.requestedBy.username}
           </TableCell>
-          <TableCell>{req.resource.name}</TableCell>
-          <TableCell className="capitalize">{req.resource.type}</TableCell>
-          <TableCell>{req.requestedQuantity}</TableCell>
+          <TableCell>
+            {req.resource.name}
+            <span className="block text-xs font-normal text-muted-foreground capitalize sm:hidden">
+              {req.resource.type} · x{req.requestedQuantity}
+            </span>
+          </TableCell>
+          <TableCell className="hidden capitalize sm:table-cell">{req.resource.type}</TableCell>
+          <TableCell className="hidden sm:table-cell">{req.requestedQuantity}</TableCell>
           <TableCell>
             <StatusBadge status={req.status} />
           </TableCell>
@@ -162,17 +178,22 @@ const AddedResourcesTable = ({ resources }: { resources: AddedResource[] }) => (
     <TableHeader>
       <TableRow>
         <TableHead>Resource</TableHead>
-        <TableHead>Type</TableHead>
-        <TableHead>Department</TableHead>
+        <TableHead className="hidden sm:table-cell">Type</TableHead>
+        <TableHead className="hidden sm:table-cell">Department</TableHead>
         <TableHead>Added On</TableHead>
       </TableRow>
     </TableHeader>
     <TableBody>
       {resources.map((resource) => (
         <TableRow key={resource.id}>
-          <TableCell className="font-medium">{resource.name}</TableCell>
-          <TableCell className="capitalize">{resource.type}</TableCell>
-          <TableCell>{resource.department?.name ?? "—"}</TableCell>
+          <TableCell className="font-medium">
+            {resource.name}
+            <span className="block text-xs font-normal text-muted-foreground capitalize sm:hidden">
+              {resource.type} · {resource.department?.name ?? "—"}
+            </span>
+          </TableCell>
+          <TableCell className="hidden capitalize sm:table-cell">{resource.type}</TableCell>
+          <TableCell className="hidden sm:table-cell">{resource.department?.name ?? "—"}</TableCell>
           <TableCell>{formatDate(resource.createdAt)}</TableCell>
         </TableRow>
       ))}

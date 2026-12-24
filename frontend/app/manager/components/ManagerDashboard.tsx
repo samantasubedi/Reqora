@@ -35,7 +35,7 @@ export default function ManagerDashboard() {
   return (
     <div className="w-full space-y-6 pb-8">
       <div>
-        <h1 className="text-4xl font-bold text-primary">Manager Dashboard</h1>
+        <h1 className="text-2xl font-bold sm:text-4xl text-primary">Manager Dashboard</h1>
         <p className="mt-1 text-muted-foreground">
           Review and manage resource requests from your team.
         </p>

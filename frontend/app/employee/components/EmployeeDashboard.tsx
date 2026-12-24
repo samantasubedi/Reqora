@@ -149,7 +149,7 @@ const EmployeeDashboard = () => {
   ];
 
   return (
-    <div className="w-full space-y-6 p-6 pb-8">
+    <div className="w-full space-y-6 p-4 pb-8 sm:p-6 sm:pb-8">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">Dashboard</h1>
@@ -167,16 +167,16 @@ const EmployeeDashboard = () => {
         </div>
       </div>
 
-      <section className="flex gap-4 overflow-x-auto pb-2">
+      <section className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] sm:gap-4 sm:[scrollbar-width:auto]">
         {isLoading
           ? Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
-                className="h-[118px] min-w-[240px] flex-1 animate-pulse rounded-xl border bg-card"
+                className="h-[118px] min-w-40 flex-1 sm:min-w-[240px] animate-pulse rounded-xl border bg-card"
               />
             ))
           : statCards.map((card) => (
-              <div key={card.title} className="min-w-[240px] flex-1 snap-start">
+              <div key={card.title} className="min-w-40 flex-1 sm:min-w-[240px] snap-start">
                 <StatCard
                   title={card.title!}
                   number={card.number!}
@@ -188,7 +188,7 @@ const EmployeeDashboard = () => {
             ))}
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="flex h-full flex-col">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
             <div>
@@ -210,7 +210,7 @@ const EmployeeDashboard = () => {
                 {Array.from({ length: 5 }).map((_, i) => (
                   <li
                     key={i}
-                    className="flex items-center justify-between gap-4 px-6 py-3"
+                    className="flex items-center justify-between gap-4 px-4 py-3 sm:px-6"
                   >
                     <div className="w-full space-y-2">
                       <div className="h-4 w-2/3 animate-pulse rounded bg-muted" />
@@ -247,7 +247,7 @@ const EmployeeDashboard = () => {
                 {recentRequests.map((req) => (
                   <li
                     key={req.requestId}
-                    className="flex cursor-pointer items-center justify-between gap-4 px-6 py-3 transition-colors hover:bg-muted/50"
+                    className="flex cursor-pointer items-center justify-between gap-4 px-4 py-3 sm:px-6 transition-colors hover:bg-muted/50"
                     onClick={() =>
                       router.push(`/employee/requests/${req.requestId}`)
                     }
@@ -329,8 +329,8 @@ const EmployeeDashboard = () => {
               <Table>
                 <TableHeader>
                   <TableRow className="bg-muted/50 hover:bg-muted/50">
-                    <TableHead className="w-30 pl-6 font-semibold">ID</TableHead>
-                    <TableHead className="font-semibold">Item</TableHead>
+                    <TableHead className="hidden w-30 pl-6 font-semibold sm:table-cell">ID</TableHead>
+                    <TableHead className="pl-4 font-semibold sm:pl-2">Item</TableHead>
                     <TableHead className="font-semibold">Location</TableHead>
                     <TableHead className="pr-6 font-semibold">Status</TableHead>
                   </TableRow>
@@ -342,10 +342,10 @@ const EmployeeDashboard = () => {
                       className="group cursor-pointer transition-colors hover:bg-muted/50"
                       onClick={() => router.push("/employee/my-resources")}
                     >
-                      <TableCell className="pl-6 font-mono text-xs text-muted-foreground font-medium">
+                      <TableCell className="hidden pl-6 sm:table-cell font-mono text-xs text-muted-foreground font-medium">
                         {item.id.slice(0, 8)}
                       </TableCell>
-                      <TableCell className="font-semibold">
+                      <TableCell className="pl-4 font-semibold sm:pl-2">
                         {item.name}
                       </TableCell>
                       <TableCell className="text-muted-foreground">

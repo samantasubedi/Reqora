@@ -64,7 +64,7 @@ const DangerZone = () => {
   };
 
   return (
-    <Card className="max-w-4xl border-destructive/30 shadow-sm">
+    <Card className="border-destructive/30 shadow-sm">
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="rounded-lg bg-destructive/10 p-2 text-destructive">

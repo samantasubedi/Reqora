@@ -9,7 +9,7 @@ const Page = () => {
   const { data, isLoading, isError, refetch } = useRequests();
 
   return (
-    <div className="space-y-6 p-6">
+    <div className="space-y-6 p-4 sm:p-6">
       <PageHeader
         title="Requests"
         subtitle="Monitor and review resource requests."
