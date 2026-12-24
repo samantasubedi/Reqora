@@ -4,9 +4,10 @@ import cookieParser from "cookie-parser";
 const server = express();
 import cors from "cors";
 import { errorMiddleware } from "./middleware/errorMiddleware";
+
 server.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: process.env.FRONTEND_URL,
     credentials: true,
   }),
 );
