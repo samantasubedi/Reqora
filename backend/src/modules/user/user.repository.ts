@@ -11,6 +11,7 @@ export const findUserDetailsByEmail = async ({ email }: { email: string }) => {
       role: true,
       description: true,
       avatarUrl: true,
+      coverUrl: true,
       companyId: true,
       departmentId: true,
       department: { select: { id: true, name: true } },
@@ -201,6 +202,66 @@ export const updateUserProfile = async ({
       department: { select: { id: true, name: true } },
       company: { select: { companyName: true } },
     },
+  });
+};
+
+export const findUserImagesById = async ({ id }: { id: string }) => {
+  return prisma.user.findUnique({
+    where: { id },
+    select: {
+      avatarUrl: true,
+      avatarPublicId: true,
+      coverUrl: true,
+      coverPublicId: true,
+    },
+  });
+};
+
+export const updateUserAvatar = async ({
+  id,
+  avatarUrl,
+  avatarPublicId,
+}: {
+  id: string;
+  avatarUrl: string;
+  avatarPublicId: string;
+}) => {
+  return prisma.user.update({
+    where: { id },
+    data: { avatarUrl, avatarPublicId },
+    select: { avatarUrl: true },
+  });
+};
+
+export const clearUserAvatar = async ({ id }: { id: string }) => {
+  return prisma.user.update({
+    where: { id },
+    data: { avatarUrl: null, avatarPublicId: null },
+    select: { avatarUrl: true },
+  });
+};
+
+export const updateUserCover = async ({
+  id,
+  coverUrl,
+  coverPublicId,
+}: {
+  id: string;
+  coverUrl: string;
+  coverPublicId: string;
+}) => {
+  return prisma.user.update({
+    where: { id },
+    data: { coverUrl, coverPublicId },
+    select: { coverUrl: true },
+  });
+};
+
+export const clearUserCover = async ({ id }: { id: string }) => {
+  return prisma.user.update({
+    where: { id },
+    data: { coverUrl: null, coverPublicId: null },
+    select: { coverUrl: true },
   });
 };
 

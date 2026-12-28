@@ -60,6 +60,9 @@ model User {
   passwordHash     String
   description      String?        @db.Text
   avatarUrl        String?
+  avatarPublicId   String?
+  coverUrl         String?
+  coverPublicId    String?
   companyId        String?
   role             Role?
   departmentId     String?

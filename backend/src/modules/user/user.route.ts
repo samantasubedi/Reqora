@@ -8,7 +8,12 @@ import {
   getProfileInfo,
   updateProfile,
   changePassword,
+  uploadAvatar,
+  removeAvatar,
+  uploadCover,
+  removeCover,
 } from "./user.controller";
+import { uploadAvatarImage, uploadCoverImage } from "./user.service";
 import { roleMiddleware } from "../../middleware/roleMIddleware";
 import { parseQueryFilters } from "../../middleware/queryMiddleware";
 import { validate } from "../../middleware/validationMiddleware";
@@ -24,6 +29,10 @@ router.patch(
   validate(changePasswordSchema),
   changePassword,
 );
+router.post("/profile/avatar", uploadAvatarImage, uploadAvatar);
+router.delete("/profile/avatar", removeAvatar);
+router.post("/profile/cover", uploadCoverImage, uploadCover);
+router.delete("/profile/cover", removeCover);
 router.get("/users", parseQueryFilters, getAllUsers);
 router.get("/users/:id", getSpecificUser);
 router.patch("/users/:id", roleMiddleware(["admin"]), updateUserByAdmin);

@@ -16,7 +16,18 @@ import {
   findUserAccountById,
   updateUserPassword,
   getUserStats,
+  findUserImagesById,
+  updateUserAvatar,
+  clearUserAvatar,
+  updateUserCover,
+  clearUserCover,
 } from "./user.repository";
+import {
+  assertAllowedImage,
+  destroyProfileImage,
+  uploadProfileImage,
+  type ProfileImageKind,
+} from "./user.service";
 import { T_QueryFilters } from "../../middleware/queryMiddleware";
 //Private routes, accessible by that specific user only
 export const getProfileInfo = async (
@@ -43,6 +54,7 @@ export const getProfileInfo = async (
       joinedAt,
       createdAt,
       avatarUrl,
+      coverUrl,
     } = userInfo;
     const {
       companyName,
@@ -71,6 +83,7 @@ export const getProfileInfo = async (
       joinedAt,
       createdAt,
       avatarUrl,
+      coverUrl,
       stats,
     });
   } catch (err) {
@@ -213,6 +226,109 @@ export const changePassword = async (
     next(err);
   }
 };
+const IMAGE_LABEL: Record<ProfileImageKind, string> = {
+  avatar: "avatar",
+  cover: "cover image",
+};
+
+const uploadProfileImageHandler =
+  (kind: ProfileImageKind) =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = res.locals.user.id as string;
+      const file = req.file;
+      if (!file) {
+        throw new appError(
+          400,
+          "NO_FILE",
+          `${IMAGE_LABEL[kind]} file is required`,
+        );
+      }
+      assertAllowedImage(file.buffer);
+
+      const currentImages = await findUserImagesById({ id: userId });
+      if (!currentImages) {
+        throw new appError(404, "USER_NOT_FOUND", "user not found");
+      }
+
+      const uploaded = await uploadProfileImage({
+        buffer: file.buffer,
+        userId,
+        kind,
+      });
+
+      let updated;
+      try {
+        updated =
+          kind === "avatar"
+            ? await updateUserAvatar({
+                id: userId,
+                avatarUrl: uploaded.url,
+                avatarPublicId: uploaded.publicId,
+              })
+            : await updateUserCover({
+                id: userId,
+                coverUrl: uploaded.url,
+                coverPublicId: uploaded.publicId,
+              });
+      } catch (err) {
+        await destroyProfileImage(uploaded.publicId);
+        throw err;
+      }
+
+      await destroyProfileImage(
+        kind === "avatar"
+          ? currentImages.avatarPublicId
+          : currentImages.coverPublicId,
+      );
+
+      return res.status(200).json({
+        success: true,
+        code: kind === "avatar" ? "AVATAR_UPDATED" : "COVER_UPDATED",
+        message: `${IMAGE_LABEL[kind]} updated successfully`,
+        data: updated,
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+const removeProfileImageHandler =
+  (kind: ProfileImageKind) =>
+  async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = res.locals.user.id as string;
+      const currentImages = await findUserImagesById({ id: userId });
+      if (!currentImages) {
+        throw new appError(404, "USER_NOT_FOUND", "user not found");
+      }
+
+      const updated =
+        kind === "avatar"
+          ? await clearUserAvatar({ id: userId })
+          : await clearUserCover({ id: userId });
+
+      await destroyProfileImage(
+        kind === "avatar"
+          ? currentImages.avatarPublicId
+          : currentImages.coverPublicId,
+      );
+
+      return res.status(200).json({
+        success: true,
+        code: kind === "avatar" ? "AVATAR_REMOVED" : "COVER_REMOVED",
+        message: `${IMAGE_LABEL[kind]} removed successfully`,
+        data: updated,
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+
+export const uploadAvatar = uploadProfileImageHandler("avatar");
+export const removeAvatar = removeProfileImageHandler("avatar");
+export const uploadCover = uploadProfileImageHandler("cover");
+export const removeCover = removeProfileImageHandler("cover");
 //general user routes, accessible by company
 export const getAllUsers = async (
   req: Request,
@@ -401,7 +517,13 @@ export const deleteUser = async (
     const adminCompanyId = res.locals.user.companyId;
     const targetUser = await prisma.user.findFirst({
       where: { id, companyId: adminCompanyId },
-      select: { id: true, email: true, role: true },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        avatarPublicId: true,
+        coverPublicId: true,
+      },
     });
     if (!targetUser) {
       throw new appError(404, "NOT_FOUND", "user not found");
@@ -428,6 +550,8 @@ export const deleteUser = async (
       prisma.resourceItem.deleteMany({ where: { acquiredById: id } }),
       prisma.user.delete({ where: { id } }),
     ]);
+    await destroyProfileImage(targetUser.avatarPublicId);
+    await destroyProfileImage(targetUser.coverPublicId);
     return res.status(200).json({
       success: true,
       code: "USER_DELETED",
