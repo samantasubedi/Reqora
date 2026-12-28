@@ -28,6 +28,7 @@ export type Profile = {
   joinedAt: string | null;
   createdAt: string;
   avatarUrl: string | null;
+  coverUrl: string | null;
   stats: ProfileStats | null;
 };
 
@@ -55,6 +56,48 @@ export const updateProfileApi = async (data: {
   description?: string;
 }): Promise<UpdateProfileResponse> => {
   const response = await api.patch(`/profile`, data);
+  return response.data;
+};
+
+export type UpdateAvatarResponse = {
+  success: boolean;
+  code: string;
+  message: string;
+  data: { avatarUrl: string | null };
+};
+
+export type UpdateCoverResponse = {
+  success: boolean;
+  code: string;
+  message: string;
+  data: { coverUrl: string | null };
+};
+
+export const uploadAvatarApi = async (
+  file: File,
+): Promise<UpdateAvatarResponse> => {
+  const formData = new FormData();
+  formData.append("avatar", file);
+  const response = await api.post(`/profile/avatar`, formData);
+  return response.data;
+};
+
+export const removeAvatarApi = async (): Promise<UpdateAvatarResponse> => {
+  const response = await api.delete(`/profile/avatar`);
+  return response.data;
+};
+
+export const uploadCoverApi = async (
+  file: File,
+): Promise<UpdateCoverResponse> => {
+  const formData = new FormData();
+  formData.append("cover", file);
+  const response = await api.post(`/profile/cover`, formData);
+  return response.data;
+};
+
+export const removeCoverApi = async (): Promise<UpdateCoverResponse> => {
+  const response = await api.delete(`/profile/cover`);
   return response.data;
 };
 

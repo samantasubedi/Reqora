@@ -2,9 +2,17 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   changePasswordApi,
   fetchProfileApi,
+  removeAvatarApi,
+  removeCoverApi,
   updateProfileApi,
+  uploadAvatarApi,
+  uploadCoverApi,
 } from "../apis/profileApi";
-import type { UpdateProfileResponse } from "../apis/profileApi";
+import type {
+  UpdateAvatarResponse,
+  UpdateCoverResponse,
+  UpdateProfileResponse,
+} from "../apis/profileApi";
 import { T_MutationError } from "@/types/global";
 
 const profileQueryKey = ["profile"];
@@ -30,6 +38,42 @@ export const useUpdateProfile = () => {
       if (data.requiresRelogin) return;
       return queryClient.invalidateQueries({ queryKey: profileQueryKey });
     },
+  });
+};
+
+export const useUploadAvatar = () => {
+  const queryClient = useQueryClient();
+  return useMutation<UpdateAvatarResponse, T_MutationError, File>({
+    mutationFn: uploadAvatarApi,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: profileQueryKey }),
+  });
+};
+
+export const useRemoveAvatar = () => {
+  const queryClient = useQueryClient();
+  return useMutation<UpdateAvatarResponse, T_MutationError, void>({
+    mutationFn: removeAvatarApi,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: profileQueryKey }),
+  });
+};
+
+export const useUploadCover = () => {
+  const queryClient = useQueryClient();
+  return useMutation<UpdateCoverResponse, T_MutationError, File>({
+    mutationFn: uploadCoverApi,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: profileQueryKey }),
+  });
+};
+
+export const useRemoveCover = () => {
+  const queryClient = useQueryClient();
+  return useMutation<UpdateCoverResponse, T_MutationError, void>({
+    mutationFn: removeCoverApi,
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: profileQueryKey }),
   });
 };
 

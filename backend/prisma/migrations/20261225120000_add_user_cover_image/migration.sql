@@ -1,0 +1,3 @@
+ALTER TABLE `User` ADD COLUMN `avatarPublicId` VARCHAR(191) NULL,
+    ADD COLUMN `coverUrl` VARCHAR(191) NULL,
+    ADD COLUMN `coverPublicId` VARCHAR(191) NULL;

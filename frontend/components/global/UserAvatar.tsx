@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const getInitials = (name: string) =>
@@ -21,17 +22,17 @@ const UserAvatar = ({ name, avatarUrl, className }: UserAvatarProps) => {
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-primary to-primary/70 text-xs font-bold tracking-wide text-primary-foreground",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-tr from-primary to-primary/70 text-xs font-bold tracking-wide text-primary-foreground",
         className,
       )}
     >
       {avatarUrl && hasPhoto ? (
-        // next/image needs the image host allowed in next.config.ts first.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
+        <Image
+          fill
           src={avatarUrl}
-          alt={`${name || "User"}'s profile photo`}
-          className="size-full object-cover"
+          alt={`${name || "User"}'s avatar`}
+          sizes="(max-width: 640px) 96px, 112px"
+          className="object-cover"
         />
       ) : (
         <span aria-hidden>{getInitials(name) || "U"}</span>

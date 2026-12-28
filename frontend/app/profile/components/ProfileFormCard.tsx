@@ -1,5 +1,5 @@
 "use client";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -19,8 +19,19 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { Profile } from "../apis/profileApi";
-import { useUpdateProfile } from "../hooks/profileHooks";
+import type {
+  Profile,
+  UpdateProfileResponse,
+} from "../apis/profileApi";
+import {
+  useRemoveAvatar,
+  useRemoveCover,
+  useUpdateProfile,
+  useUploadAvatar,
+  useUploadCover,
+} from "../hooks/profileHooks";
+import type { StagedProfileImage } from "../types";
+import type { T_MutationError } from "@/types/global";
 import {
   errorClass,
   getErrorMessage,
@@ -49,17 +60,39 @@ type ProfileValues = z.infer<typeof profileSchema>;
 
 type ProfileFormCardProps = {
   profile: Profile;
+  stagedAvatar: StagedProfileImage | null;
+  stagedCover: StagedProfileImage | null;
+  onClearStagedAvatar: () => void;
+  onClearStagedCover: () => void;
+  onDirtyChange?: (isDirty: boolean) => void;
+  onSavingChange?: (isSaving: boolean) => void;
   onSaved?: () => void;
   onCancel?: () => void;
 };
 
 const ProfileFormCard = ({
   profile,
+  stagedAvatar,
+  stagedCover,
+  onClearStagedAvatar,
+  onClearStagedCover,
+  onDirtyChange,
+  onSavingChange,
   onSaved,
   onCancel,
 }: ProfileFormCardProps) => {
   const router = useRouter();
   const updateProfile = useUpdateProfile();
+  const uploadAvatar = useUploadAvatar();
+  const removeAvatar = useRemoveAvatar();
+  const uploadCover = useUploadCover();
+  const removeCover = useRemoveCover();
+  const [isSaving, setIsSaving] = useState(false);
+
+  const changeSaving = (saving: boolean) => {
+    setIsSaving(saving);
+    onSavingChange?.(saving);
+  };
   const {
     register,
     handleSubmit,
@@ -83,28 +116,114 @@ const ProfileFormCard = ({
     reset({ username, email, description: description ?? "" });
   }, [username, email, description, reset]);
 
+  // Lets the page guard navigation while there are unsaved text edits.
+  useEffect(() => {
+    onDirtyChange?.(isDirty);
+  }, [isDirty, onDirtyChange]);
+
+  const hasStagedImages = stagedAvatar !== null || stagedCover !== null;
+
   const values = useWatch({ control });
   const willSignOut =
     values.username?.trim() !== username || values.email !== email;
 
-  const onSubmit = (values: ProfileValues) => {
-    updateProfile.mutate(values, {
-      onSuccess: (response) => {
-        toast.success(response.message);
-        if (response.requiresRelogin) {
-          router.push("/login");
-          return;
+  const onSubmit = async (values: ProfileValues) => {
+    if (isSaving) return;
+    changeSaving(true);
+    const failedLabels: string[] = [];
+
+    const runImageOperation = async (
+      label: string,
+      operation: () => Promise<unknown>,
+      onSuccessClear: () => void,
+      successMessage: string,
+    ) => {
+      try {
+        await operation();
+        onSuccessClear();
+        toast.success(successMessage);
+      } catch (error) {
+        failedLabels.push(label);
+        toast.error(getErrorMessage(error as T_MutationError));
+      }
+    };
+
+    try {
+      // Images first, text last: a username/email change clears the session,
+      // so it must run only after every image operation has been attempted.
+      if (stagedAvatar?.kind === "file") {
+        const file = stagedAvatar.file;
+        await runImageOperation(
+          "Avatar",
+          () => uploadAvatar.mutateAsync(file),
+          onClearStagedAvatar,
+          "Avatar updated",
+        );
+      } else if (stagedAvatar?.kind === "remove") {
+        await runImageOperation(
+          "Avatar",
+          () => removeAvatar.mutateAsync(),
+          onClearStagedAvatar,
+          "Avatar removed",
+        );
+      }
+
+      if (stagedCover?.kind === "file") {
+        const file = stagedCover.file;
+        await runImageOperation(
+          "Cover image",
+          () => uploadCover.mutateAsync(file),
+          onClearStagedCover,
+          "Cover image updated",
+        );
+      } else if (stagedCover?.kind === "remove") {
+        await runImageOperation(
+          "Cover image",
+          () => removeCover.mutateAsync(),
+          onClearStagedCover,
+          "Cover image removed",
+        );
+      }
+
+      let textResponse: UpdateProfileResponse | null = null;
+      if (isDirty) {
+        try {
+          textResponse = await updateProfile.mutateAsync(values);
+        } catch (error) {
+          const mutationError = error as T_MutationError;
+          const message = getErrorMessage(mutationError);
+          failedLabels.push("Profile details");
+          if (mutationError.response?.data?.code === "DUPLICATE_USERNAME") {
+            setError("username", { message });
+          }
+          if (mutationError.response?.data?.code === "DUPLICATE_EMAIL") {
+            setError("email", { message });
+          }
+          toast.error(message);
         }
+      }
+
+      if (textResponse?.requiresRelogin) {
+        toast.success(textResponse.message);
+        if (failedLabels.length > 0) {
+          toast.warn(
+            `${failedLabels.join(", ")} wasn't saved. Please choose it again after logging in.`,
+          );
+        }
+        router.push("/login");
+        return;
+      }
+
+      if (textResponse) {
+        toast.success(textResponse.message);
+      }
+
+      if (failedLabels.length === 0) {
         onSaved?.();
-      },
-      onError: (error) => {
-        const message = getErrorMessage(error);
-        const code = error.response?.data?.code;
-        if (code === "DUPLICATE_USERNAME") setError("username", { message });
-        if (code === "DUPLICATE_EMAIL") setError("email", { message });
-        toast.error(message);
-      },
-    });
+      }
+    } finally {
+      changeSaving(false);
+    }
   };
 
   return (
@@ -199,12 +318,24 @@ const ProfileFormCard = ({
 
         <CardFooter className="mt-6 flex justify-end gap-2 border-t pt-6">
           {onCancel && (
-            <Button type="button" variant="outline" onClick={onCancel}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onCancel}
+              disabled={isSaving}
+            >
               Cancel
             </Button>
           )}
-          <Button type="submit" disabled={updateProfile.isPending || !isDirty}>
-            {updateProfile.isPending ? "Saving..." : "Save profile"}
+          <Button
+            type="submit"
+            disabled={
+              isSaving ||
+              updateProfile.isPending ||
+              (!isDirty && !hasStagedImages)
+            }
+          >
+            {isSaving || updateProfile.isPending ? "Saving..." : "Save profile"}
           </Button>
         </CardFooter>
       </form>
