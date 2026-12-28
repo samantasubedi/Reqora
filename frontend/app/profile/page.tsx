@@ -72,7 +72,7 @@ const ProfilePage = () => {
       />
 
       <Card className="gap-0 overflow-hidden py-0">
-        <CoverImage className="h-28 sm:h-36" />
+        <CoverImage className="h-28 sm:h-36" coverUrl={profile.coverUrl} />
         <CardContent className="flex flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end">
             <UserAvatar
