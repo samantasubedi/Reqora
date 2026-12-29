@@ -1,9 +1,11 @@
 import { Response } from "express";
 const isProduction = process.env.NODE_ENV === "production";
+const COOKIE_DOMAIN = process.env.COOKIE_DOMAIN;
 export const cookieOptions = {
   httpOnly: true,
   secure: isProduction,
-  sameSite: (isProduction ? "strict" : "lax") as "strict" | "lax",
+  sameSite: "lax" as "lax",
+  ...(COOKIE_DOMAIN ? { domain: COOKIE_DOMAIN } : {}),
 };
 export const setCookie = (
   res: Response,
